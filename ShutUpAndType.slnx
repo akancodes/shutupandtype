@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/ShutUpAndType/ShutUpAndType.csproj" />
+  <Project Path="tests/ShutUpAndType.Tests/ShutUpAndType.Tests.csproj" />
+</Solution>

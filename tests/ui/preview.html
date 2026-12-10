@@ -1,0 +1,64 @@
+<!doctype html>
+<!--
+  The window's page (src/ShutUpAndType/ui/index.html) with a stand-in for WebView2's window.chrome.webview and one fixture
+  state: serve the repo root (python3 -m http.server) and open
+  /tests/ui/preview.html?state=nokey|idle|empty|listening|working|error|broken|settings|meetings|mac
+  at 880x700 (the window's size). Messages the page sends go to window.__sent.
+-->
+<meta charset="utf-8">
+<script>
+(async () => {
+  const q = new URLSearchParams(location.search), state = q.get("state") || "idle";
+  const modes = [
+    { id: "prompt", name: "Prompt", instruction: "Turn it into a prompt.", model: "", apps: ["WindowsTerminal", "Code"], hotkey: "" },
+    { id: "list", name: "List", instruction: "A list.", model: "", apps: [], hotkey: "" },
+    { id: "commit", name: "Commit message", instruction: "A commit.", model: "", apps: [], hotkey: "f10" },
+    { id: "email", name: "Email", instruction: "An email.", model: "", apps: [], hotkey: "" },
+  ];
+  const settings = { hotkey: "mouse4", toggleHotkey: "mouse5", handsFreeKey: "space", translateHotkey: "", editHotkey: "ctrl+mouse4", repasteHotkey: "",
+    undoHotkey: "ctrl+shift+z", liveText: true, autoClean: true, translateTo: "English", voiceCommands: true, apiBase: "https://api.openai.com/v1",
+    model: "gpt-transcribe", languages: ["tr", "en"], vocabulary: "Claude Code, TypeScript, Docker", insertMode: "paste", pasteShortcut: "ctrl+v",
+    restoreClipboard: true, appendSpace: true, modes, activeMode: "plain", nextModeHotkey: "", cleanupModel: "gpt-4.1-mini", microphone: "",
+    sounds: true, quietOtherAudio: true, quietLevel: 0.15, maxMinutes: 10, historySize: 20, autoUpdate: true,
+    meetingApps: ["Discord"], meetingOffer: true, meetingHotkey: "", meetingsFolder: "", meetingModel: "gpt-6-luna", yourName: "Selin" };
+  const history = [
+    { time: "14:02", text: "Şimdi bu branch'i merge et, then run the tests ve sonucu bana söyle." },
+    { time: "13:55", text: "Can you check why last night's deploy failed and tell me what the log says about the certificate?" },
+    { time: "13:41", text: "Yarın saat onda Özge'yle görüşüyoruz, ajandaya ekle." },
+    { time: "Yesterday", text: "Fix the overlay so clicks go through to the app underneath." },
+    { time: "Yesterday", text: "Lab raporunun ikinci bölümünü kısalt, tabloları sona al." },
+    { time: "15 Nov", text: "Merhaba hocam, ödevi yarın teslim edebilir miyim?" },
+  ];
+  const base = { platform: "windows", status: "idle", message: null, hint: null, hasKey: true, keyHint: "…a9F2", settings, devices: ["Microphone (Shure MV7)", "Headset (WH-1000XM5)"],
+    languages: [["tr", "Turkish"], ["en", "English"], ["de", "German"], ["fr", "French"], ["es", "Spanish"], ["ar", "Arabic"], ["ru", "Russian"], ["it", "Italian"], ["nl", "Dutch"], ["pt", "Portuguese"]],
+    history, stats: { totalCount: 48, weekWords: 1240, weekMinutes: 9.4, monthCost: 0.042, wpm: 132 }, autostart: true, capture: null,
+    codingApps: ["WindowsTerminal", "Code"], update: { version: "1.0.0", status: "Up to date", busy: false },
+    meeting: { phase: "idle", app: "", with: "", seconds: 0, hearsApp: false, problem: null, lines: [] }, call: null, meetingsFolder: "C:\\Users\\you\\Documents\\shutupandtype meetings" };
+  const st = (o) => ({ type: "state", state: Object.assign({}, base, o) });
+  const fixtures = {
+    idle: [st({})],
+    empty: [st({ history: [], stats: { totalCount: 0, weekWords: 0, weekMinutes: 0, monthCost: 0, wpm: 0 } })],
+    nokey: [st({ hasKey: false, keyHint: "", history: [] })],
+    listening: [st({ status: "listening" }), { type: "live", text: "Şimdi bu branch'i merge et, then run the tests ve sonucu" }, { type: "level", v: 0.4 }],
+    working: [st({ status: "working" }), { type: "live", text: "Şimdi bu branch'i merge et, then run the tests ve sonucu bana söyle." }],
+    error: [st({ status: "error", message: "The API account is out of credit.", hint: "The recording is kept: Retry from the tray menu" })],
+    broken: [st({ settingsProblem: "Unknown handsFreeKey \"spcae\"." })],
+    settings: [st({ capture: "toggleHotkey" })],
+    meetings: [st({ call: "Discord" })],
+    mac: [st({ platform: "mac", permissions: { accessibility: false, microphone: "granted" }, update: null,
+      settings: Object.fromEntries(Object.entries(settings).filter(([k]) => !["editHotkey", "undoHotkey", "liveText", "autoClean", "meetingApps"].includes(k))) })],
+  };
+  const listeners = [];
+  window.__sent = [];
+  window.chrome = { webview: { addEventListener: (t, fn) => { if (t === "message") listeners.push(fn); }, postMessage: (m) => window.__sent.push(m) } };
+  window.__deliver = (m) => listeners.forEach((fn) => fn({ data: m }));
+  const html = await (await fetch("../../src/ShutUpAndType/ui/index.html", { cache: "no-store" })).text();
+  document.open(); document.write(html); document.close();
+  setTimeout(() => {
+    for (const m of fixtures[state] || []) window.__deliver(m);
+    if (state === "settings") document.querySelector('[data-go="settings"]').click();
+    if (state === "meetings") document.querySelector('[data-go="meetings"]').click();
+    document.documentElement.dataset.fixture = state;
+  }, 150);
+})();
+</script>
