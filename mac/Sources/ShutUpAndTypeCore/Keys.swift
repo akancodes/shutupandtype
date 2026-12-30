@@ -44,6 +44,14 @@ public final class HotkeySpec {
         self.text = text
     }
 
+    /// No shortcut at all: nothing presses it, so it never starts anything. Stands in for a removed hold shortcut.
+    public static let none = HotkeySpec(slots: [], text: "")
+
+    /// Like parse, but an empty text is `none` instead of an error.
+    public static func parseOrNone(_ text: String) throws -> HotkeySpec {
+        text.trimmingCharacters(in: .whitespaces).isEmpty ? none : try parse(text)
+    }
+
     public static func parse(_ text: String) throws -> HotkeySpec {
         var slots: [[Int]] = []
         for part in text.split(separator: "+") {
@@ -57,7 +65,7 @@ public final class HotkeySpec {
         return HotkeySpec(slots: slots, text: text)
     }
 
-    public func isDown(_ down: Set<Int>) -> Bool { slots.allSatisfy { $0.contains(where: down.contains) } }
+    public func isDown(_ down: Set<Int>) -> Bool { !slots.isEmpty && slots.allSatisfy { $0.contains(where: down.contains) } }
 
     public func contains(_ code: Int) -> Bool { slots.contains { $0.contains(code) } }
 

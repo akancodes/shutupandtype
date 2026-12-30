@@ -139,7 +139,7 @@ apply at once): `%APPDATA%\shutupandtype\` on Windows, `~/Library/Application Su
 
 | Key | Default | |
 |---|---|---|
-| `hotkey` | `ctrl+win`, Mac `fn` | Hold to talk. Any combination: `rctrl`, `f8`, `mouse4`, `ctrl+shift+space`; on a Mac also `rcmd`, `ctrl+opt`... |
+| `hotkey` | `ctrl+win`, Mac `fn` | Hold to talk. Any combination: `rctrl`, `f8`, `mouse4`, `ctrl+shift+space`; on a Mac also `rcmd`, `ctrl+opt`... `""` = none (Remove in Settings) |
 | `toggleHotkey` | `""` | Tap to start hands-free, tap again to send; `mouse5`, `f9`... |
 | `handsFreeKey` | `space` | Pressed while holding the hotkey |
 | `translateHotkey` | `""` | Windows: hold to talk in any language, written in `translateTo` |

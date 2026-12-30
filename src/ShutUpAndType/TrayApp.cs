@@ -95,7 +95,7 @@ sealed class TrayApp : ApplicationContext
         _nextMode = NewTap(_settings.NextModeHotkey);
         _meetingKey = NewTap(_settings.MeetingHotkey);
         _undo = NewTap(_settings.UndoHotkey);
-        _holdSpec = HotkeySpec.Parse(_settings.Hotkey);
+        _holdSpec = HotkeySpec.ParseOrNone(_settings.Hotkey);
         _history = new History(Paths.History, _settings.HistorySize);
 
         _idleIcon = TrayIcons.Load("idle");
@@ -165,7 +165,8 @@ sealed class TrayApp : ApplicationContext
     static HoldKeys NewHolds(Settings s)
     {
         KeyNames.TryParse(s.HandsFreeKey, out var lockVk);
-        var keys = new List<(HoldTarget, HotkeySpec)> { (DictationMode.Dictate, HotkeySpec.Parse(s.Hotkey)) };
+        // A removed hold shortcut keeps its place: it is also the one that hands-free dictation runs on.
+        var keys = new List<(HoldTarget, HotkeySpec)> { (DictationMode.Dictate, HotkeySpec.ParseOrNone(s.Hotkey)) };
         if (!string.IsNullOrWhiteSpace(s.TranslateHotkey)) keys.Add((DictationMode.Translate, HotkeySpec.Parse(s.TranslateHotkey)));
         if (!string.IsNullOrWhiteSpace(s.EditHotkey)) keys.Add((DictationMode.Edit, HotkeySpec.Parse(s.EditHotkey)));
         foreach (var m in s.Modes.Where(m => m.Hotkey.Length > 0))
@@ -222,7 +223,7 @@ sealed class TrayApp : ApplicationContext
     void RebuildHolds()
     {
         _holds = NewHolds(_settings);
-        _holdSpec = HotkeySpec.Parse(_settings.Hotkey);
+        _holdSpec = HotkeySpec.ParseOrNone(_settings.Hotkey);
         _holdsStale = false;
     }
 
@@ -236,7 +237,7 @@ sealed class TrayApp : ApplicationContext
         {
             Apply(Settings.LoadOrCreate(Paths.Settings));
             _settingsProblem = null;
-            _overlay.ShowMessage("Settings reloaded", $"Hotkey {Pretty(_settings.Hotkey)} · {_settings.Model}", 2.5);
+            _overlay.ShowMessage("Settings reloaded", (_settings.Hotkey.Length > 0 ? $"Hotkey {Pretty(_settings.Hotkey)} · " : "") + _settings.Model, 2.5);
             Log.Write($"Settings reloaded: hotkey {_settings.Hotkey}, model {_settings.Model}");
         }
         catch (Exception e) when (e is FormatException or JsonException or IOException or ArgumentException or NullReferenceException or InvalidOperationException)
