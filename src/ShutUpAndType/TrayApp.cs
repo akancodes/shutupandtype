@@ -392,7 +392,7 @@ sealed class TrayApp : ApplicationContext
             _feedbackShown = true;
             var recorder = _recorder;
             ShowListening(recorder);
-            if (HoldsLocked()) _overlay.ShowHandsFree();
+            if (HoldsLocked()) _overlay.ShowHandsFree(_settings.HandsFreeSendHint());
             if (_settings.Sounds) Sounds.Start();
             if (_settings.QuietOtherAudio) _ducker.Duck(_settings.QuietLevel, _meeting?.App);
             PushState();

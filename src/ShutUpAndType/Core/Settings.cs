@@ -198,6 +198,10 @@ public sealed class Settings
         if (ActiveMode != Core.Modes.Plain && Modes.All(m => m.Id != ActiveMode)) ActiveMode = Core.Modes.Plain;
     }
 
+    /// <summary>What sends a hands-free dictation started by the tap shortcut, the window or the tray.</summary>
+    public string HandsFreeSendHint() =>
+        !string.IsNullOrWhiteSpace(Hotkey) ? "Hotkey to send" : !string.IsNullOrWhiteSpace(ToggleHotkey) ? "Tap again to send" : "Tray icon to send";
+
     /// <summary>Throws FormatException with a message fit for the user.</summary>
     public void Validate()
     {
