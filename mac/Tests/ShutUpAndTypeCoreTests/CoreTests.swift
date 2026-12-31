@@ -82,6 +82,16 @@ final class SettingsTests: XCTestCase {
         XCTAssertThrowsError(try Settings().merging(["hotkey": "banana"]))
     }
 
+    func testTheHandsFreeHintNamesWhatIsSet() {
+        var s = Settings()
+        XCTAssertEqual(s.handsFreeSendHint, "Shortcut to send")
+        s.hotkey = ""
+        s.toggleHotkey = "f9"
+        XCTAssertEqual(s.handsFreeSendHint, "Tap again to send")
+        s.toggleHotkey = ""
+        XCTAssertEqual(s.handsFreeSendHint, "Menu bar icon to send")
+    }
+
     func testRefusesTheSameShortcutTwice() {
         var s = Settings()
         s.hotkey = "mouse4"

@@ -33,7 +33,9 @@ final class Overlay {
         set(.listening, title, "Release to send · Space: hands-free · Esc", autoHide: 0)
     }
 
-    func showHandsFree() { set(.handsFree, "Listening hands-free", "Shortcut to send · Esc to cancel", autoHide: 0) }
+    func showHandsFree(sendHint: String = "Shortcut to send") {
+        set(.handsFree, "Listening hands-free", "\(sendHint) · Esc to cancel", autoHide: 0)
+    }
 
     func showWorking(_ title: String = "Transcribing") {
         level = nil

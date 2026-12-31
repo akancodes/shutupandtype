@@ -122,7 +122,7 @@ sealed class Overlay : Form
         Invalidate();
     }
 
-    public void ShowHandsFree() => Set(OverlayMode.HandsFree, "Listening hands-free", "Hotkey to send · Esc to cancel", TimeSpan.Zero);
+    public void ShowHandsFree(string sendHint = "Hotkey to send") => Set(OverlayMode.HandsFree, "Listening hands-free", sendHint + " · Esc to cancel", TimeSpan.Zero);
 
     public void ShowWorking(string title = "Transcribing")
     {

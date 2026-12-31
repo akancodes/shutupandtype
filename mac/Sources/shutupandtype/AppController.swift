@@ -276,7 +276,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if !feedbackShown && Date().timeIntervalSince(recordingStarted) > 0.18 {
             feedbackShown = true
             showListening(recorder)
-            if router.isLocked { overlay.showHandsFree() }
+            if router.isLocked { overlay.showHandsFree(sendHint: settings.handsFreeSendHint) }
             if settings.sounds { Sounds.start() }
             if settings.quietOtherAudio { duckSoon(recorder) }
             pushState()

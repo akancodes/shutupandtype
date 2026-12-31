@@ -148,6 +148,13 @@ public class ShortcutTests
         Assert.Throws<FormatException>(new Settings { Hotkey = "banana" }.Validate);
     }
 
+    [Theory]
+    [InlineData("ctrl+win", "f9", "Hotkey to send")]
+    [InlineData("", "f9", "Tap again to send")]
+    [InlineData("", "", "Tray icon to send")]
+    public void The_hands_free_hint_names_what_is_set(string hold, string tap, string hint) =>
+        Assert.Equal(hint, new Settings { Hotkey = hold, ToggleHotkey = tap }.HandsFreeSendHint());
+
     [Fact]
     public void A_removed_hold_shortcut_hears_no_key_but_still_runs_hands_free()
     {

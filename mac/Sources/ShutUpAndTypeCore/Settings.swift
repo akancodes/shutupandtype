@@ -147,6 +147,11 @@ public struct Settings: Codable, Equatable {
         return merged
     }
 
+    /// What sends a hands-free dictation started by the tap shortcut, the window or the menu.
+    public var handsFreeSendHint: String {
+        !hotkey.isEmpty ? "Shortcut to send" : !toggleHotkey.isEmpty ? "Tap again to send" : "Menu bar icon to send"
+    }
+
     /// Throws ConfigError with a message fit for the user.
     public func validate() throws {
         // An empty hotkey is a removed one: dictation then starts from the tap shortcut, a mode's own, the window or the menu.

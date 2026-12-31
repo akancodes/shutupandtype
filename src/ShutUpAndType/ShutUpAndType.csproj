@@ -11,7 +11,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <RootNamespace>ShutUpAndType</RootNamespace>
     <AssemblyName>shutupandtype</AssemblyName>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Product>shutupandtype</Product>
     <Description>Hold a key, speak, and the words appear where you are typing.</Description>
     <Copyright>© 2026 Bayram Akan</Copyright>
