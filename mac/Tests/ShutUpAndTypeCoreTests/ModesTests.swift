@@ -121,6 +121,35 @@ final class HoldKeysTests: XCTestCase {
         HoldKeys([(nil, try HotkeySpec.parse("fn")), ("prompt", try HotkeySpec.parse("ctrl+fn"))], lockKey: Key.space)
     }
 
+    func testARemovedHoldShortcutHearsNoKeyButStillRunsHandsFree() throws {
+        XCTAssertTrue(try HotkeySpec.parseOrNone(" ") === HotkeySpec.none)
+        XCTAssertFalse(HotkeySpec.none.isDown([Key.fn, Key.lctrl]))
+        let k = HoldKeys([(nil, HotkeySpec.none), ("prompt", try HotkeySpec.parse("ctrl+fn"))], lockKey: Key.space)
+        for code in [Key.fn, Key.space] {
+            let r = k.feed(code, isDown: true)
+            XCTAssertTrue(r.commands.isEmpty)
+            XCTAssertFalse(r.swallow)
+            _ = k.feed(code, isDown: false)
+        }
+        XCTAssertFalse(k.isRecording)
+
+        // A mode's own shortcut still records.
+        _ = k.feed(Key.lctrl, isDown: true)
+        let start = k.feed(Key.fn, isDown: true)
+        XCTAssertEqual(start.commands.map(\.command), [.start])
+        XCTAssertEqual(start.commands[0].mode, "prompt")
+        XCTAssertEqual(k.feed(Key.fn, isDown: false).commands.map(\.command), [.stopAndSend])
+        _ = k.feed(Key.lctrl, isDown: false)
+
+        // Started by the tap shortcut or the window: typing goes through, Esc cancels.
+        k.enterLocked()
+        XCTAssertTrue(k.isLocked)
+        XCTAssertTrue(k.feed(Key.fn, isDown: true).commands.isEmpty)
+        _ = k.feed(Key.fn, isDown: false)
+        XCTAssertEqual(k.feed(Key.escape, isDown: true).commands.map(\.command), [.cancel])
+        XCTAssertFalse(k.isRecording)
+    }
+
     func testThePlainShortcutDictatesInTheActiveMode() throws {
         let k = try keys()
         let r = k.feed(Key.fn, isDown: true)

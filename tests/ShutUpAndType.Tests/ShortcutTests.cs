@@ -132,4 +132,51 @@ public class ShortcutTests
         new Settings { Hotkey = "mouse4", ToggleHotkey = "" }.Validate();
         Assert.Throws<FormatException>(new Settings { ToggleHotkey = "mouse9" }.Validate);
     }
+
+    [Fact]
+    public void The_hold_shortcut_can_be_removed()
+    {
+        var s = new Settings { Hotkey = "  ", ToggleHotkey = "ctrl+win" }; // the freed default goes to another shortcut
+        s.Normalize();
+        Assert.Equal("", s.Hotkey);
+        s.Validate();
+        new Settings { Hotkey = "" }.Validate(); // nothing set at all: the window and the tray still start it
+
+        var missing = System.Text.Json.JsonSerializer.Deserialize<Settings>("""{ "hotkey": null }""", Settings.Json)!;
+        missing.Normalize();
+        Assert.Equal("ctrl+win", missing.Hotkey);
+        Assert.Throws<FormatException>(new Settings { Hotkey = "banana" }.Validate);
+    }
+
+    [Fact]
+    public void A_removed_hold_shortcut_hears_no_key_but_still_runs_hands_free()
+    {
+        Assert.Same(HotkeySpec.None, HotkeySpec.ParseOrNone(" "));
+        Assert.False(HotkeySpec.None.IsDown(new HashSet<int> { LCtrl, LWin }));
+        var k = new HoldKeys(new (HoldTarget, HotkeySpec)[]
+        {
+            (DictationMode.Dictate, HotkeySpec.None),
+            (new HoldTarget(DictationMode.Dictate, "prompt"), HotkeySpec.Parse("mouse4")),
+        }, Space);
+        foreach (var vk in new[] { LCtrl, LWin, Space })
+        {
+            var r = k.Feed(vk, true);
+            Assert.Empty(r.Commands);
+            Assert.False(r.Swallow);
+            k.Feed(vk, false);
+        }
+        Assert.False(k.IsRecording);
+
+        // A mode's own shortcut still records.
+        Assert.Equal(HotkeyCommand.Start, Assert.Single(k.Feed(Mouse4, true).Commands).Command);
+        Assert.Equal(HotkeyCommand.StopAndSend, Assert.Single(k.Feed(Mouse4, false).Commands).Command);
+
+        // Started by the tap shortcut or the window: typing goes through, Esc cancels.
+        k.EnterLocked();
+        Assert.True(k.IsLocked);
+        Assert.Empty(k.Feed(LCtrl, true).Commands);
+        k.Feed(LCtrl, false);
+        Assert.Equal(HotkeyCommand.Cancel, Assert.Single(k.Feed(Esc, true).Commands).Command);
+        Assert.False(k.IsRecording);
+    }
 }

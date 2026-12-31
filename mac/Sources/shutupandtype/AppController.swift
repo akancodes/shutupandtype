@@ -82,7 +82,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         Permissions.requestMicrophone()
         if !launchedAtLogin || KeyStore.get() == nil || tap == nil { openWindow() }
-        else { overlay.showMessage("shutupandtype is ready", "Hold \(AppController.pretty(settings.hotkey)) to talk", seconds: 2.5) }
+        else { overlay.showMessage("shutupandtype is ready", AppController.howToTalk(settings), seconds: 2.5) }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -151,7 +151,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     /// The main hold shortcut plus each mode's own.
     static func holds(_ s: Settings) -> HoldKeys {
-        let spec = (try? HotkeySpec.parse(s.hotkey)) ?? (try! HotkeySpec.parse("fn"))
+        // A removed hold shortcut keeps its place: it is also the one that hands-free dictation runs on.
+        let spec = (try? HotkeySpec.parseOrNone(s.hotkey)) ?? (try! HotkeySpec.parse("fn"))
         var keys: [(mode: String?, spec: HotkeySpec)] = [(nil, spec)]
         for m in s.modes where !m.hotkey.isEmpty {
             if let modeSpec = try? HotkeySpec.parse(m.hotkey) { keys.append((m.id, modeSpec)) }
@@ -202,7 +203,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         settingsStamp = AppController.stamp()
         do {
             apply(try Settings.loadOrCreate(Paths.settings))
-            overlay.showMessage("Settings reloaded", "Hold \(AppController.pretty(settings.hotkey)) · \(settings.model)", seconds: 2.5)
+            overlay.showMessage("Settings reloaded", (settings.hotkey.isEmpty ? "" : "Hold \(AppController.pretty(settings.hotkey)) · ") + settings.model, seconds: 2.5)
             Log.write("Settings reloaded: hotkey \(settings.hotkey), model \(settings.model)")
         } catch {
             overlay.showMessage("Settings not applied", error.localizedDescription, seconds: 8)
@@ -681,6 +682,13 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if calendar.isDateInYesterday(at) { return "Yesterday" }
         f.dateFormat = "d MMM"
         return f.string(from: at)
+    }
+
+    /// The quickest way to start talking with the shortcuts that are set.
+    static func howToTalk(_ s: Settings) -> String {
+        if !s.hotkey.isEmpty { return "Hold \(pretty(s.hotkey)) to talk" }
+        if !s.toggleHotkey.isEmpty { return "Tap \(pretty(s.toggleHotkey)) to talk" }
+        return "Start from the menu bar icon"
     }
 
     static func pretty(_ hotkey: String) -> String {

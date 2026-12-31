@@ -82,6 +82,7 @@ public struct Settings: Codable, Equatable {
 
     /// Tidies what a hand-edited file may hold: spaces, missing ids, an active mode that no longer exists.
     mutating func normalize() {
+        hotkey = hotkey.trimmingCharacters(in: .whitespaces)
         for i in modes.indices {
             modes[i].name = modes[i].name.trimmingCharacters(in: .whitespacesAndNewlines)
             modes[i].instruction = modes[i].instruction.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -148,7 +149,8 @@ public struct Settings: Codable, Equatable {
 
     /// Throws ConfigError with a message fit for the user.
     public func validate() throws {
-        _ = try HotkeySpec.parse(hotkey)
+        // An empty hotkey is a removed one: dictation then starts from the tap shortcut, a mode's own, the window or the menu.
+        _ = try HotkeySpec.parseOrNone(hotkey)
         func plain(_ s: String) -> String { s.replacingOccurrences(of: " ", with: "").lowercased() }
         var ids = Set<String>()
         for m in modes {
@@ -157,8 +159,8 @@ public struct Settings: Codable, Equatable {
             if m.name.isEmpty { throw ConfigError("Every mode needs a name.") }
             if m.instruction.isEmpty { throw ConfigError("Tell the \(m.name) mode what to do with your words.") }
         }
-        var taken = [plain(hotkey): "Hold to talk"]
-        let shortcuts = [(toggleHotkey, "Tap to talk"), (nextModeHotkey, "Next mode")] + modes.map { ($0.hotkey, "Talk in \($0.name)") }
+        var taken: [String: String] = [:]
+        let shortcuts = [(hotkey, "Hold to talk"), (toggleHotkey, "Tap to talk"), (nextModeHotkey, "Next mode")] + modes.map { ($0.hotkey, "Talk in \($0.name)") }
         for (shortcut, name) in shortcuts where !shortcut.trimmingCharacters(in: .whitespaces).isEmpty {
             _ = try HotkeySpec.parse(shortcut)
             if let other = taken[plain(shortcut)] { throw ConfigError("\(name) and \(other) cannot share a shortcut.") }

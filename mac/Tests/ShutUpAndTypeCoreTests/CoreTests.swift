@@ -73,6 +73,15 @@ final class SettingsTests: XCTestCase {
         XCTAssertThrowsError(try Settings().merging(["hotkey": "banana"]))
     }
 
+    func testTheHoldShortcutCanBeRemoved() throws {
+        let removed = try Settings().merging(["hotkey": " ", "toggleHotkey": "fn"]) // the freed default goes to another shortcut
+        XCTAssertEqual(removed.hotkey, "")
+        XCTAssertNoThrow(try Settings().merging(["hotkey": ""])) // nothing set at all: the window and the menu still start it
+        XCTAssertEqual(try Settings.decode(Data(#"{ "toggleHotkey": "f9" }"#.utf8)).hotkey, "fn")
+        XCTAssertEqual(try Settings.decode(Data(#"{ "hotkey": "" }"#.utf8)).hotkey, "")
+        XCTAssertThrowsError(try Settings().merging(["hotkey": "banana"]))
+    }
+
     func testRefusesTheSameShortcutTwice() {
         var s = Settings()
         s.hotkey = "mouse4"

@@ -50,6 +50,12 @@ public sealed class HotkeySpec
     /// <summary>Releasing Win or Alt alone opens the Start menu or a menu bar; a dummy key prevents it.</summary>
     public bool NeedsMenuSuppression { get; }
 
+    /// <summary>No shortcut at all: nothing presses it, so it never starts anything. Stands in for a removed hold shortcut.</summary>
+    public static readonly HotkeySpec None = new(new List<int[]>(), "");
+
+    /// <summary>Like <see cref="Parse"/>, but an empty text is <see cref="None"/> instead of an error.</summary>
+    public static HotkeySpec ParseOrNone(string? text) => string.IsNullOrWhiteSpace(text) ? None : Parse(text);
+
     public static HotkeySpec Parse(string text)
     {
         var slots = new List<int[]>();
@@ -63,7 +69,7 @@ public sealed class HotkeySpec
         return new HotkeySpec(slots, text);
     }
 
-    public bool IsDown(IReadOnlySet<int> down) => _slots.All(slot => slot.Any(down.Contains));
+    public bool IsDown(IReadOnlySet<int> down) => _slots.Count > 0 && _slots.All(slot => slot.Any(down.Contains));
 
     public bool Contains(int vk) => _slots.Any(slot => slot.Contains(vk));
 

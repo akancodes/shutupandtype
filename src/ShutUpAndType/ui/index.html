@@ -616,9 +616,11 @@ function renderSay() {
   box.dataset.mode = mode;
   let say, sub;
   if (st2 === "listening") { say = "Listening"; sub = `Let go to send · <b>Space</b> keeps it going hands-free · <b>Esc</b> cancels`; }
-  else if (st2 === "handsfree") { say = "Listening, hands-free"; sub = `Press ${esc(pretty(c.hotkey))} or click the mark to send · <b>Esc</b> cancels`; }
+  else if (st2 === "handsfree") { say = "Listening, hands-free"; sub = (c.hotkey ? `Press ${esc(pretty(c.hotkey))} or click` : c.toggleHotkey ? `Tap ${esc(pretty(c.toggleHotkey))} or click` : "Click") + ` the mark to send · <b>Esc</b> cancels`; }
   else if (st2 === "working") { say = "Writing it down"; sub = "<b>Esc</b> cancels"; }
   else if (st2 === "error") { say = esc(S.message || "Something went wrong"); sub = esc(S.hint || ""); }
+  else if (!c.hotkey && c.toggleHotkey) { say = `Tap ${keycaps(c.toggleHotkey)}`; sub = "and talk, hands-free. Tap again, and it's typed where you are."; }
+  else if (!c.hotkey) { say = "Click the mark"; sub = "and talk. Click it again, and it's typed where you are. Shortcuts are in Settings."; }
   else {
     say = `Hold ${keycaps(c.hotkey)}`;
     sub = "and talk. Let go, and it's typed where you are." +
@@ -760,7 +762,7 @@ const showRow = (id, on) => { const el = $(id); if (el) el.style.display = on ? 
 function renderSettings() {
   const c = S.settings;
   const tools = !mac() && has("editHotkey");
-  renderBind("hotkey", "Hold to talk", "Listens while held, sends when you let go", c.hotkey, false);
+  renderBind("hotkey", "Hold to talk", "Listens while held, sends when you let go", c.hotkey, true);
   renderBind("toggleHotkey", "Tap to talk hands-free", "One tap starts, the next sends", c.toggleHotkey, true);
   showRow("bind-undoHotkey", has("undoHotkey"));
   if (has("undoHotkey")) renderBind("undoHotkey", "Undo the last one", "Takes your last dictation back out, within 10 minutes", c.undoHotkey, true);

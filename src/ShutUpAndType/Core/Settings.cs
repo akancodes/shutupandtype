@@ -159,7 +159,8 @@ public sealed class Settings
     {
         // A hand-edited file may say null for anything: the defaults stand in.
         var d = new Settings();
-        Hotkey = string.IsNullOrWhiteSpace(Hotkey) ? d.Hotkey : Hotkey.Trim();
+        // Empty is a choice, not a gap: the hold shortcut was removed in Settings.
+        Hotkey = Hotkey?.Trim() ?? d.Hotkey;
         ToggleHotkey = ToggleHotkey?.Trim() ?? "";
         HandsFreeKey = string.IsNullOrWhiteSpace(HandsFreeKey) ? d.HandsFreeKey : HandsFreeKey.Trim();
         TranslateHotkey = TranslateHotkey?.Trim() ?? "";
@@ -200,8 +201,9 @@ public sealed class Settings
     /// <summary>Throws FormatException with a message fit for the user.</summary>
     public void Validate()
     {
-        HotkeySpec.Parse(Hotkey);
-        var taken = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { [Hotkey.Replace(" ", "")] = "Hold to talk" };
+        // An empty hotkey is a removed one: dictation then starts from another shortcut, the window or the tray.
+        HotkeySpec.ParseOrNone(Hotkey);
+        var taken = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var ids = new HashSet<string>();
         foreach (var m in Modes)
         {
@@ -210,7 +212,7 @@ public sealed class Settings
             if (m.Name.Length == 0) throw new FormatException("Every mode needs a name.");
             if (m.Instruction.Length == 0) throw new FormatException($"Tell the {m.Name} mode what to do with your words.");
         }
-        var shortcuts = new List<(string, string)> { (ToggleHotkey, "Tap to talk"), (TranslateHotkey, $"Write in {TranslateTo}"), (EditHotkey, "Edit the selection"), (RepasteHotkey, "Paste again"), (UndoHotkey, "Undo"), (NextModeHotkey, "Next mode"), (MeetingHotkey, "Meeting notes") };
+        var shortcuts = new List<(string, string)> { (Hotkey, "Hold to talk"), (ToggleHotkey, "Tap to talk"), (TranslateHotkey, $"Write in {TranslateTo}"), (EditHotkey, "Edit the selection"), (RepasteHotkey, "Paste again"), (UndoHotkey, "Undo"), (NextModeHotkey, "Next mode"), (MeetingHotkey, "Meeting notes") };
         shortcuts.AddRange(Modes.Select(m => (m.Hotkey, $"Talk in {m.Name}")));
         foreach (var (shortcut, name) in shortcuts)
         {
